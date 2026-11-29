@@ -97,7 +97,7 @@
   "questaddons.gui.dependencies.filter.tooltip": "Click to change the view, right-click to go back",
   "questaddons.gui.dependencies.none": "None",
   "questaddons.gui.keep_window": "Keep Open",
-  "questaddons.gui.keep_window.tooltip": "Floats the window where it is, so it stays open while you browse",
+  "questaddons.gui.keep_window.tooltip": "Floats the window where it is, so it stays open while you browse and is back when you reopen the book",
   "questaddons.gui.release_window": "Release",
   "questaddons.gui.release_window.tooltip": "Puts the window back in the middle, where browsing closes it",
   "questaddons.gui.pinned_tracker.drag": "Drag to move",

@@ -79,8 +79,13 @@ public final class QuestWindows {
     }
 
     public static void forget(QuestScreen screen) {
-        saved = List.of();
         FLOATING.remove(screen);
+        dragged = null;
+    }
+
+    public static void clearSaved() {
+        saved = List.of();
+        FLOATING.clear();
         dragged = null;
     }
 
