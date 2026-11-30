@@ -87,6 +87,11 @@ public final class QuestWindows {
         saved = List.of();
         FLOATING.clear();
         dragged = null;
+        pendingPopOut = null;
+        pendingRaise = null;
+        pendingKeep = null;
+        pendingRelease = null;
+        pendingOpen = null;
     }
 
     public static void save(QuestScreen screen) {
