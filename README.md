@@ -57,7 +57,6 @@ All unbound by default. Set them in Controls under "Quest Addons". Editing keybi
 
 - Dragging a quest window by its title bar floats it. Floating windows stay open while you use the book, so several quests can be open at once. Each has its own close button, clicking one brings it to the front, and they reopen where you left them. Closing the book keeps them: they come back with it until you close them yourself or leave the world.
 - The lock button in the header floats a docked window in place, or docks a floating one.
-- The Collapse button shrinks a window to its title, tasks and rewards. Collapsed quests stay collapsed when reopened.
 - Picking a quest from View Dependants opens it in a floating window beside the current one.
 
 ## Dependencies

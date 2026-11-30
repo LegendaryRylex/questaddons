@@ -9,7 +9,6 @@ import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.Icons;
 import dev.ftb.mods.ftblibrary.ui.BlankPanel;
 import dev.ftb.mods.ftblibrary.ui.Button;
-import dev.ftb.mods.ftblibrary.ui.ColorWidget;
 import dev.ftb.mods.ftblibrary.ui.ContextMenuItem;
 import dev.ftb.mods.ftblibrary.ui.SimpleButton;
 import dev.ftb.mods.ftblibrary.ui.TextField;
@@ -30,7 +29,6 @@ import dev.rylex.questaddons.client.FloatingQuestPanel;
 import dev.rylex.questaddons.client.InlineImages;
 import dev.rylex.questaddons.client.InlineTextField;
 import dev.rylex.questaddons.client.PreviewTargets;
-import dev.rylex.questaddons.client.QuestCollapse;
 import dev.rylex.questaddons.client.QuestWindows;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -57,12 +55,6 @@ public abstract class ViewQuestPanelMixin {
 
     @Shadow
     private BlankPanel panelContent;
-
-    @Shadow
-    private BlankPanel panelTasks;
-
-    @Shadow
-    private BlankPanel panelText;
 
     @WrapOperation(
             method = "addDescriptionText",
@@ -137,7 +129,6 @@ public abstract class ViewQuestPanelMixin {
     private void questaddons$afterWidgets(CallbackInfo ci) {
         ViewQuestPanel self = (ViewQuestPanel) (Object) this;
         if (quest != null && panelContent != null) {
-            questaddons$addCollapseButton(self);
             questaddons$addKeepButton(self);
             questaddons$replaceDependenciesButton(self);
             questaddons$replaceDependantsButton(self);
@@ -271,58 +262,6 @@ public abstract class ViewQuestPanelMixin {
         }
 
         self.getGui().openContextMenu(menu);
-    }
-
-    private void questaddons$addCollapseButton(ViewQuestPanel self) {
-        int left = questaddons$headerLeft(self);
-        int size = questaddons$headerSize(self);
-        if (size == 0) {
-            return;
-        }
-
-        boolean collapsed = QuestCollapse.isCollapsed(quest);
-        if (collapsed) {
-            questaddons$collapse(self);
-        }
-
-        Quest viewed = quest;
-        String key = collapsed ? "questaddons.gui.expand" : "questaddons.gui.collapse";
-        SimpleButton collapse =
-                new SimpleButton(
-                        self,
-                        Component.translatable(key),
-                        collapsed ? Icons.EXPAND : Icons.COLLAPSE,
-                        (button, mouse) -> {
-                            QuestCollapse.toggle(viewed);
-                            self.refreshWidgets();
-                        }) {
-                    @Override
-                    public void addMouseOverText(TooltipList list) {
-                        super.addMouseOverText(list);
-                        list.add(Component.translatable(key + ".tooltip").withStyle(ChatFormatting.GRAY));
-                    }
-                };
-        collapse.setPosAndSize(left - size - 2, 4, size, size);
-        self.add(collapse);
-    }
-
-    private void questaddons$collapse(ViewQuestPanel self) {
-        if (panelTasks == null || panelText == null || ThemeProperties.FULL_SCREEN_QUEST.get(quest) == 1) {
-            return;
-        }
-
-        int bottom = panelTasks.posY + panelTasks.height + 6;
-        panelText.getWidgets().clear();
-        panelText.setHeight(0);
-        panelContent.getWidgets().removeIf(widget -> widget instanceof ColorWidget && widget.height == 1);
-        for (Widget widget : panelContent.getWidgets()) {
-            if (widget instanceof ColorWidget && widget.width == 1) {
-                widget.setHeight(bottom);
-            }
-        }
-        self.setHeight(panelContent.posY + bottom);
-        panelContent.setHeight(bottom);
-        self.setPos((self.getParent().width - self.width) / 2, (self.getParent().height - self.height) / 2);
     }
 
     private void questaddons$replaceDependenciesButton(ViewQuestPanel self) {
