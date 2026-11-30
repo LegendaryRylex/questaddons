@@ -80,7 +80,9 @@ public final class QuestWindows {
 
     public static void forget(QuestScreen screen) {
         FLOATING.remove(screen);
-        dragged = null;
+        if (dragged != null && dragged.getGui() == screen) {
+            dragged = null;
+        }
     }
 
     public static void clearSaved() {
@@ -95,6 +97,10 @@ public final class QuestWindows {
     }
 
     public static void save(QuestScreen screen) {
+        if (screen instanceof SplitViewPane) {
+            return;
+        }
+
         List<SavedWindow> windows = new ArrayList<>();
         for (FloatingQuestPanel panel : floating(screen)) {
             Quest quest = panel.getViewedQuest();
@@ -106,11 +112,12 @@ public final class QuestWindows {
     }
 
     private static void restore(QuestScreen screen) {
-        FLOATING.keySet().removeIf(other -> other != screen);
+        boolean pane = screen instanceof SplitViewPane;
+        FLOATING.keySet().removeIf(other -> other != screen && (other instanceof SplitViewPane) == pane);
         List<FloatingQuestPanel> panels = new ArrayList<>();
         FLOATING.put(screen, panels);
         ClientQuestFile file = ClientQuestFile.INSTANCE;
-        if (file == null) {
+        if (file == null || pane) {
             return;
         }
 

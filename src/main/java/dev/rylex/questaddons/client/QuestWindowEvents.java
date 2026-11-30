@@ -19,6 +19,7 @@ public final class QuestWindowEvents {
 
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        SplitView.close();
         DependencyHighlight.clear();
         QuestWindows.clearSaved();
     }
