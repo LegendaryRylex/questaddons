@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "BaseScreenQuestWindowsMixin",
+    "BaseScreenSplitMixin",
     "ChapterButtonMixin",
     "ChapterGroupButtonMixin",
     "ChapterImageButtonMixin",
@@ -16,6 +17,8 @@
     "MultilineTextEditorOuterPanelMixin",
     "MultilineTextEditorScreenMixin",
     "MultilineTextEditorToolbarMixin",
+    "NetClientSplitMixin",
+    "OtherButtonsPanelSplitMixin",
     "OtherButtonsPanelTopMixin",
     "PanelAccessor",
     "PinnedQuestsTrackerMixin",
@@ -31,8 +34,10 @@
     "QuestScreenMixin",
     "QuestScreenSearchMixin",
     "QuestScreenSelectionMixin",
+    "QuestScreenSplitMixin",
     "RewardSelectorRowMixin",
     "RewardSelectorScreenAccessor",
+    "ScreenWrapperSplitMixin",
     "TaskAccessor",
     "TaskButtonMixin",
     "ViewQuestPanelMixin"

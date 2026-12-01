@@ -149,7 +149,7 @@ public final class DependencyHighlight {
         return ((QuestScreenAccessor) screen).questaddons$selectedChapter() == chapter;
     }
 
-    private static void clear() {
+    static void clear() {
         owner = null;
         sourceId = 0L;
         questIds = Set.of();

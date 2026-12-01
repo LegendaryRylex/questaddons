@@ -2,9 +2,6 @@ package dev.rylex.questaddons.client;
 
 import dev.ftb.mods.ftblibrary.client.gui.IScreenWrapper;
 import dev.ftb.mods.ftblibrary.client.gui.widget.BaseScreen;
-import dev.ftb.mods.ftblibrary.client.gui.widget.IFocusableWidget;
-import dev.ftb.mods.ftblibrary.client.gui.widget.Panel;
-import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
 import dev.ftb.mods.ftblibrary.client.util.PositionedIngredient;
 import dev.ftb.mods.ftbquests.client.ClientQuestFile;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestScreen;
@@ -58,7 +55,7 @@ public final class QuestItemKeys {
                     .map(stack -> new HoveredItem(stack, TrackerActions.amountNeeded(task))));
         }
         if (screen instanceof IScreenWrapper wrapper) {
-            return ingredientUnderMouse(wrapper.getGui())
+            return ingredientUnderMouse(SplitView.hoverTarget(wrapper.getGui()))
                     .map(PositionedIngredient::ingredient)
                     .filter(ItemStack.class::isInstance)
                     .map(ItemStack.class::cast)
@@ -88,21 +85,9 @@ public final class QuestItemKeys {
         if (screen.getFocused() instanceof EditBox box && box.canConsumeInput()) {
             return true;
         }
-        if (screen instanceof IScreenWrapper wrapper && hasFocusedField(wrapper.getGui())) {
+        if (screen instanceof IScreenWrapper wrapper && FocusedFields.any(SplitView.keyTarget(wrapper.getGui()))) {
             return true;
         }
         return JeiCompat.isLoaded() && JeiCompat.hasKeyboardFocus();
-    }
-
-    private static boolean hasFocusedField(Panel panel) {
-        for (Widget widget : panel.getWidgets()) {
-            if (widget instanceof IFocusableWidget field && field.isFocused()) {
-                return true;
-            }
-            if (widget instanceof Panel child && hasFocusedField(child)) {
-                return true;
-            }
-        }
-        return false;
     }
 }

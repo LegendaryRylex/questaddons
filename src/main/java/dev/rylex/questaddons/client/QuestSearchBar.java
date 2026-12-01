@@ -40,7 +40,7 @@ public class QuestSearchBar extends Widget {
     }
 
     static int right(QuestScreen screen) {
-        return screen.width - SIDE_STRIP;
+        return screen.width - SplitView.rightInset(screen);
     }
 
     static boolean isExpanded() {
