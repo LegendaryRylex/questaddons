@@ -12,6 +12,7 @@ import dev.ftb.mods.ftblibrary.ui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.util.client.PositionedIngredient;
 import dev.ftb.mods.ftbquests.client.ClientQuestFile;
+import dev.ftb.mods.ftbquests.client.gui.quests.QuestPanel;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestScreen;
 import dev.ftb.mods.ftbquests.quest.Chapter;
 import dev.ftb.mods.ftbquests.quest.QuestObjectBase;
@@ -169,6 +170,10 @@ public final class SplitView {
     @Nullable
     private static Chapter selectedChapter(QuestScreen screen) {
         return ((QuestScreenAccessor) screen).questaddons$selectedChapter();
+    }
+
+    public static boolean clipsQuestPanel(Panel panel) {
+        return pane != null && panel instanceof QuestPanel && isSplitHalf(panel.getGui());
     }
 
     public static int rightInset(QuestScreen screen) {

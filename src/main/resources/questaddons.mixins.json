@@ -23,6 +23,7 @@
     "OtherButtonsPanelSplitMixin",
     "OtherButtonsPanelTopMixin",
     "PanelAccessor",
+    "PanelSplitMixin",
     "PinnedQuestsTrackerMixin",
     "QuestAccessor",
     "QuestButtonMixin",
