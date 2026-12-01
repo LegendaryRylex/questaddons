@@ -2,8 +2,10 @@ package dev.rylex.questaddons.client;
 
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.ui.BaseScreen;
+import dev.ftb.mods.ftblibrary.ui.GuiHelper;
 import dev.ftb.mods.ftblibrary.ui.Panel;
 import dev.ftb.mods.ftblibrary.ui.Theme;
+import dev.ftb.mods.ftblibrary.ui.WidgetType;
 import dev.ftb.mods.ftblibrary.ui.input.Key;
 import dev.ftb.mods.ftblibrary.ui.input.KeyModifiers;
 import dev.ftb.mods.ftblibrary.ui.input.MouseButton;
@@ -14,6 +16,7 @@ import dev.ftb.mods.ftbquests.client.gui.quests.QuestScreen;
 import dev.ftb.mods.ftbquests.quest.Chapter;
 import dev.ftb.mods.ftbquests.quest.QuestObjectBase;
 import dev.ftb.mods.ftbquests.quest.theme.QuestTheme;
+import dev.ftb.mods.ftbquests.quest.theme.property.ThemeProperties;
 import dev.rylex.questaddons.mixin.QuestScreenAccessor;
 import java.util.List;
 import java.util.Optional;
@@ -24,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
 
 public final class SplitView {
     private static final int DIVIDER_WIDTH = 4;
+    private static final int SIDEBAR = 20;
     private static final int MIN_SIDE = 60;
     private static final double MIN_FRACTION = 0.2;
     private static final double MAX_FRACTION = 0.8;
@@ -167,6 +171,65 @@ public final class SplitView {
         return ((QuestScreenAccessor) screen).questaddons$selectedChapter();
     }
 
+    public static int rightInset(QuestScreen screen) {
+        if (screen instanceof SplitViewPane || (isRoot(screen) && orientation == SplitOrientation.SIDE_BY_SIDE)) {
+            return 1;
+        }
+
+        return SIDEBAR;
+    }
+
+    public static int questPanelWidth(QuestScreen screen, int original) {
+        return original + SIDEBAR - rightInset(screen);
+    }
+
+    public static boolean hasSidebar(QuestScreen screen) {
+        return !(screen instanceof SplitViewPane);
+    }
+
+    public static int sidebarShift(QuestScreen screen) {
+        return isRoot(screen) ? windowWidth(screen) - screen.getX() - screen.width : 0;
+    }
+
+    public static int sidebarHeight(QuestScreen screen, int original) {
+        return isRoot(screen) ? windowHeight(screen) - screen.getY() - 2 : original;
+    }
+
+    public static int frameWidth(QuestScreen screen, int original) {
+        return isRoot(screen) ? Math.min(original, windowWidth(screen) - screen.getX() - SIDEBAR + 1) : original;
+    }
+
+    public static void placeSidebarPanel(Panel panel, boolean bottom) {
+        if (!(panel.getGui() instanceof QuestScreen screen) || !isRoot(screen)) {
+            return;
+        }
+
+        int x = windowWidth(screen) - screen.getX() - panel.width;
+        int y = bottom ? windowHeight(screen) - screen.getY() - panel.height - 1 : panel.posY;
+        panel.setPos(x, y);
+    }
+
+    public static void drawSidebarBackdrop(QuestScreen screen, GuiGraphics graphics, Theme theme) {
+        if (!isRoot(screen)) {
+            return;
+        }
+
+        int x = windowWidth(screen) - SIDEBAR;
+        int height = windowHeight(screen);
+        if (orientation == SplitOrientation.SIDE_BY_SIDE) {
+            theme.drawGui(graphics, x, 0, SIDEBAR, height, WidgetType.NORMAL);
+        } else {
+            int top = screen.getY() + screen.height;
+            theme.drawGui(graphics, x, top, SIDEBAR, height - top, WidgetType.NORMAL);
+        }
+    }
+
+    private static void drawSidebarFrame(QuestScreen screen, GuiGraphics graphics) {
+        Color4I border = ThemeProperties.WIDGET_BORDER.get(selectedChapter(screen));
+        GuiHelper.drawHollowRect(
+                graphics, windowWidth(screen) - SIDEBAR, 0, SIDEBAR, windowHeight(screen), border, false);
+    }
+
     public static int rootX(BaseScreen screen, int original) {
         return isRoot(screen) ? 0 : original;
     }
@@ -189,18 +252,19 @@ public final class SplitView {
         current.draw(graphics, theme, current.getX(), current.getY(), current.width, current.height);
         current.drawForeground(graphics, theme, current.getX(), current.getY(), current.width, current.height);
         drawDivider(screen, graphics);
+        drawSidebarFrame(screen, graphics);
         current.drawModalPanels(graphics, theme);
         QuestTheme.setFallbackQuestObject(previous);
     }
 
     private static void drawDivider(QuestScreen screen, GuiGraphics graphics) {
         int position = draggingDivider ? clampedSplit(screen, dragFraction) : splitPos(screen);
-        boolean highlight = draggingDivider || overDivider(screen, mouseAlong(screen));
+        boolean highlight = draggingDivider || overDivider(screen, screen.getMouseX(), screen.getMouseY());
         Color4I color = highlight ? Color4I.WHITE : Color4I.DARK_GRAY;
         if (orientation == SplitOrientation.SIDE_BY_SIDE) {
             color.draw(graphics, position, 0, DIVIDER_WIDTH, windowHeight(screen));
         } else {
-            color.draw(graphics, 0, position, windowWidth(screen), DIVIDER_WIDTH);
+            color.draw(graphics, 0, position, windowWidth(screen) - SIDEBAR, DIVIDER_WIDTH);
         }
     }
 
@@ -214,7 +278,7 @@ public final class SplitView {
             return false;
         }
 
-        return hasPopup(current) || mouseAlong(screen) >= paneStart(current);
+        return hasPopup(current) || current.checkMouseOver(screen.getMouseX(), screen.getMouseY());
     }
 
     public static void addPaneTooltip(TooltipList list) {
@@ -242,15 +306,14 @@ public final class SplitView {
             return false;
         }
 
-        double along = along(x, y);
         boolean panePopup = hasPopup(current);
-        if (!panePopup && overDivider(screen, along)) {
+        if (!panePopup && overDivider(screen, x, y)) {
             draggingDivider = true;
             dragFraction = fraction();
             return true;
         }
 
-        if (!panePopup && along < paneStart(current)) {
+        if (!panePopup && !current.checkMouseOver((int) x, (int) y)) {
             if (paneFocused) {
                 paneFocused = false;
                 FocusedFields.blur(current);
@@ -303,7 +366,7 @@ public final class SplitView {
         }
 
         boolean panePopup = hasPopup(current);
-        if (!panePopup && along(x, y) < paneStart(current)) {
+        if (!panePopup && !current.checkMouseOver((int) x, (int) y)) {
             return false;
         }
 
@@ -405,13 +468,6 @@ public final class SplitView {
         }
     }
 
-    public static void refreshPaneTopButtons() {
-        SplitViewPane current = pane;
-        if (current != null) {
-            current.otherButtonsTopPanel.refreshWidgets();
-        }
-    }
-
     public static boolean reopenRoot(BaseScreen screen) {
         if (!(screen instanceof SplitViewPane)) {
             return false;
@@ -457,27 +513,25 @@ public final class SplitView {
 
     private static void applyPaneBounds(SplitViewPane target, BaseScreen reference) {
         int start = splitPos(reference) + DIVIDER_WIDTH;
+        int right = windowWidth(reference) - SIDEBAR + 1;
         if (orientation == SplitOrientation.SIDE_BY_SIDE) {
-            target.setBounds(start, 0, windowWidth(reference) - start, windowHeight(reference));
+            target.setBounds(start, 0, right - start, windowHeight(reference));
         } else {
-            target.setBounds(0, start, windowWidth(reference), windowHeight(reference) - start);
+            target.setBounds(0, start, right, windowHeight(reference) - start);
         }
-    }
-
-    private static int paneStart(SplitViewPane target) {
-        return orientation == SplitOrientation.SIDE_BY_SIDE ? target.getX() : target.getY();
     }
 
     private static double along(double x, double y) {
         return orientation == SplitOrientation.SIDE_BY_SIDE ? x : y;
     }
 
-    private static double mouseAlong(BaseScreen screen) {
-        return orientation == SplitOrientation.SIDE_BY_SIDE ? screen.getMouseX() : screen.getMouseY();
-    }
+    private static boolean overDivider(BaseScreen screen, double x, double y) {
+        if (orientation == SplitOrientation.STACKED && x >= windowWidth(screen) - SIDEBAR) {
+            return false;
+        }
 
-    private static boolean overDivider(BaseScreen screen, double along) {
         int position = splitPos(screen);
+        double along = along(x, y);
         return along >= position - 1 && along < position + DIVIDER_WIDTH + 1;
     }
 
@@ -503,7 +557,7 @@ public final class SplitView {
     }
 
     private static int axisLength(BaseScreen screen) {
-        return orientation == SplitOrientation.SIDE_BY_SIDE ? windowWidth(screen) : windowHeight(screen);
+        return orientation == SplitOrientation.SIDE_BY_SIDE ? windowWidth(screen) - SIDEBAR : windowHeight(screen);
     }
 
     private static double clampFraction(double value) {

@@ -58,6 +58,12 @@ public class SplitViewPane extends QuestScreen {
     }
 
     @Override
+    public void addWidgets() {
+        super.addWidgets();
+        getWidgets().removeIf(widget -> widget == otherButtonsTopPanel || widget == otherButtonsBottomPanel);
+    }
+
+    @Override
     public boolean checkMouseOver(int mouseX, int mouseY) {
         return mouseX >= paneX && mouseY >= paneY && mouseX < paneX + width && mouseY < paneY + height;
     }

@@ -13,9 +13,4 @@ public abstract class NetClientSplitMixin {
     private static void questaddons$refreshPaneAfterMove(long id, long chapter, double x, double y, CallbackInfo ci) {
         SplitView.refreshPaneQuests();
     }
-
-    @Inject(method = "togglePinned", at = @At("TAIL"))
-    private static void questaddons$refreshPanePins(long id, boolean pinned, CallbackInfo ci) {
-        SplitView.refreshPaneTopButtons();
-    }
 }

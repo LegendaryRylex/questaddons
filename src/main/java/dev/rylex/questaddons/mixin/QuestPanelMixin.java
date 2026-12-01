@@ -50,6 +50,18 @@ public abstract class QuestPanelMixin {
     @Unique
     private int questaddons$statusWidth = Integer.MAX_VALUE / 4;
 
+    @ModifyArg(
+            method = "alignWidgets",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Ldev/ftb/mods/ftbquests/client/gui/quests/QuestPanel;setPosAndSize(IIII)Ldev/ftb/mods/ftblibrary/ui/Widget;"),
+            index = 2)
+    private int questaddons$fitSplitSidebar(int width) {
+        return SplitView.questPanelWidth(questScreen, width);
+    }
+
     @Inject(method = "mousePressed", at = @At("RETURN"))
     private void questaddons$beginBoxSelect(MouseButton button, CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValueZ() || !button.isLeft() || !QuestAddonsKeys.isBoxSelectHeld()) {
