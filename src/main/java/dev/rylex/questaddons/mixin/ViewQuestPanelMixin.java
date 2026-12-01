@@ -10,6 +10,8 @@ import dev.ftb.mods.ftblibrary.icon.Icons;
 import dev.ftb.mods.ftblibrary.ui.BlankPanel;
 import dev.ftb.mods.ftblibrary.ui.Button;
 import dev.ftb.mods.ftblibrary.ui.ContextMenuItem;
+import dev.ftb.mods.ftblibrary.ui.ModalPanel;
+import dev.ftb.mods.ftblibrary.ui.Panel;
 import dev.ftb.mods.ftblibrary.ui.SimpleButton;
 import dev.ftb.mods.ftblibrary.ui.TextField;
 import dev.ftb.mods.ftblibrary.ui.Widget;
@@ -46,7 +48,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = ViewQuestPanel.class, remap = false)
-public abstract class ViewQuestPanelMixin {
+public abstract class ViewQuestPanelMixin extends ModalPanel {
     @Shadow
     private Quest quest;
 
@@ -55,6 +57,15 @@ public abstract class ViewQuestPanelMixin {
 
     @Shadow
     private BlankPanel panelContent;
+
+    private ViewQuestPanelMixin(Panel panel) {
+        super(panel);
+    }
+
+    @Override
+    public boolean scrollPanel(double xDelta, double yDelta) {
+        return !DependencyPanels.isOpen((ViewQuestPanel) (Object) this) && super.scrollPanel(xDelta, yDelta);
+    }
 
     @WrapOperation(
             method = "addDescriptionText",

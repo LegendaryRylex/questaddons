@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Whence;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -68,6 +69,12 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
 
     @Unique
     private static final int SCROLL_ROOM = 14;
+
+    @Unique
+    private static final int LINE_HEIGHT = 9;
+
+    @Unique
+    private static final int TEXT_PADDING = 4;
 
     @Unique
     private InsertContext questaddons$insertContext;
@@ -174,15 +181,15 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
     public void questaddons$fixJson() {
         String text = textBox.getText();
         DescriptionJsonFixer.Result result = DescriptionJsonFixer.fix(text, FTBQuestsClient.holderLookup());
-        int cursor = textBox.cursorPos();
-        if (result.fixed() > 0) {
-            textBox.setText(result.text());
-            cursor = Math.min(cursor, result.text().length());
-        }
         if (!result.unfixable().isEmpty()) {
-            cursor = lineStart(result.text(), result.unfixable().getFirst());
+            if (result.fixed() > 0) {
+                questaddons$setText(result.text());
+            }
+            textBox.seekCursor(
+                    Whence.ABSOLUTE, lineStart(result.text(), result.unfixable().getFirst()));
+        } else if (result.fixed() > 0) {
+            questaddons$replaceKeepingView(text, result.text());
         }
-        textBox.seekCursor(Whence.ABSOLUTE, cursor);
         textBox.setFocused(true);
         toast(result);
     }
@@ -239,7 +246,7 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
                 element,
                 marked -> ComponentJson.plainLineToJson(marked, element, FTBQuestsClient.holderLookup()));
         textBox.setSelecting(false);
-        textBox.setText(result.text());
+        questaddons$setText(result.text());
         textBox.seekCursor(Whence.ABSOLUTE, result.cursor());
         textBox.setFocused(true);
     }
@@ -251,9 +258,57 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
                                 line, FTBQuestsClient.holderLookup())
                         .text());
         textBox.setSelecting(false);
-        textBox.setText(result.text());
+        questaddons$setText(result.text());
         textBox.seekCursor(Whence.ABSOLUTE, result.cursor());
         textBox.setFocused(true);
+    }
+
+    @Unique
+    private void questaddons$setText(String text) {
+        textBox.setText(text);
+        ((PanelAccessor) textBoxPanel).questaddons$setContentHeight(-1);
+    }
+
+    @Unique
+    private void questaddons$replaceKeepingView(String before, String after) {
+        int cursor = textBox.cursorPos();
+        double scroll = textBoxPanel.getScrollY();
+        int row = questaddons$visualLine(cursor) * LINE_HEIGHT - (int) scroll;
+        boolean cursorShown = row >= 0 && row < textBoxPanel.height;
+        questaddons$setText(after);
+        int moved = questaddons$sameSpot(before, after, cursor);
+        textBox.seekCursor(Whence.ABSOLUTE, moved);
+        double target = cursorShown ? questaddons$visualLine(moved) * LINE_HEIGHT - row : scroll;
+        double clamped = Mth.clamp(target, 0, Math.max(0, textBox.height - textBoxPanel.height));
+        textBoxPanel.setScrollY(clamped);
+        scrollBar.setValue(clamped);
+    }
+
+    @Unique
+    private int questaddons$visualLine(int cursor) {
+        int lines = (textBox.height - 2 * TEXT_PADDING) / LINE_HEIGHT;
+        for (int i = 0; i < lines; i++) {
+            MultilineTextBox.StringExtents view = textBox.getLineView(i);
+            if (cursor >= view.start() && cursor <= view.end()) {
+                return i;
+            }
+        }
+        return 0;
+    }
+
+    @Unique
+    private static int questaddons$sameSpot(String before, String after, int cursor) {
+        int lineFrom = before.lastIndexOf('\n', cursor - 1) + 1;
+        int lineTo = before.indexOf('\n', cursor);
+        boolean atEnd = lineTo < 0 ? cursor == before.length() : cursor == lineTo;
+        int line = (int)
+                before.substring(0, lineFrom).chars().filter(c -> c == '\n').count();
+        int start = lineStart(after, line + 1);
+        int end = after.indexOf('\n', start);
+        if (end < 0) {
+            end = after.length();
+        }
+        return atEnd ? end : Math.min(start + cursor - lineFrom, end);
     }
 
     private static void toast(DescriptionJsonFixer.Result result) {
