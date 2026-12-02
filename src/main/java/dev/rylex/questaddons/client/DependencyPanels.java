@@ -2,6 +2,7 @@ package dev.rylex.questaddons.client;
 
 import dev.ftb.mods.ftbquests.client.ClientQuestFile;
 import dev.ftb.mods.ftbquests.client.gui.quests.ViewQuestPanel;
+import dev.ftb.mods.ftbquests.quest.DependencyRequirement;
 import dev.ftb.mods.ftbquests.quest.Quest;
 import dev.ftb.mods.ftbquests.quest.QuestObject;
 import dev.ftb.mods.ftbquests.quest.TeamData;
@@ -10,6 +11,8 @@ import dev.rylex.questaddons.mixin.QuestAccessor;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 public final class DependencyPanels {
@@ -223,7 +226,29 @@ public final class DependencyPanels {
     }
 
     @Nullable
-    static TeamData teamData() {
+    public static Component requirementProgress(Quest quest, @Nullable TeamData data) {
+        List<QuestObject> dependencies = quest.streamDependencies().toList();
+        if (dependencies.size() <= 1) {
+            return null;
+        }
+
+        DependencyRequirement requirement = ((QuestAccessor) (Object) quest).questaddons$dependencyRequirement();
+        long met = dependencies.stream()
+                .filter(dependency -> isSatisfied(quest, data, dependency))
+                .count();
+        int total = dependencies.size();
+        int needed = quest.getMinRequiredDependencies() > 0
+                ? quest.getMinRequiredDependencies()
+                : requirement.needOnlyOne() ? 1 : total;
+        String state = requirement.needCompletion() ? "completed" : "started";
+        Component text = needed == total
+                ? Component.translatable("questaddons.gui.dependencies.needs_all." + state, total, met)
+                : Component.translatable("questaddons.gui.dependencies.needs." + state, needed, total, met);
+        return text.copy().withStyle(met >= needed ? ChatFormatting.GREEN : ChatFormatting.GOLD);
+    }
+
+    @Nullable
+    public static TeamData teamData() {
         ClientQuestFile file = ClientQuestFile.getInstance();
         return file == null ? null : file.selfTeamData;
     }
