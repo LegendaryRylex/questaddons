@@ -65,7 +65,8 @@ All unbound by default. Set them in Controls under "Quest Addons". Editing keybi
 
 - Right-clicking the View Dependencies arrow moves the window to the right edge and outlines its dependencies: quests in the current chapter, the chapter list entry of another chapter holding one, or the chapter group when it is collapsed. Right-click again to clear.
 - A quest with unfinished dependencies opens with a Dependencies panel listing each one with its icon and tasks. Left-clicking the arrow shows or hides it.
-- With more than one dependency, a Show button switches the list between Pending, Completed and All, and its tooltip says whether all or only some are needed. It starts on Pending when the panel opens by itself, and on All when you open it.
+- With more than one dependency, a Show button switches the list between Pending, Completed and All.
+- Hovering a locked quest with more than one dependency shows how many it needs and how many are done, such as "Needs 2 of 5 dependencies completed, 1 done". The Dependencies panel shows the same line under its title. It starts on Pending when the panel opens by itself, and on All when you open it.
 - Done dependencies are ticked and shrink to their title. Clicking a dependency or one of its tasks opens it in a floating window, and a chapter dependency switches to that chapter. Quests that hide their details show no tasks, and hidden quests are only counted.
 
 ## Pinned Quests

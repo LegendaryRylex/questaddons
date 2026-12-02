@@ -20,10 +20,8 @@ import dev.ftb.mods.ftbquests.quest.QuestObject;
 import dev.ftb.mods.ftbquests.quest.TeamData;
 import dev.ftb.mods.ftbquests.quest.task.Task;
 import dev.ftb.mods.ftbquests.quest.theme.property.ThemeProperties;
-import dev.rylex.questaddons.mixin.QuestAccessor;
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
@@ -77,13 +75,19 @@ public final class QuestDependencyPanel extends Panel {
 
         entries = buildEntries();
         int contentTop = heading.posY + heading.height + 5;
+        Component progress = DependencyPanels.requirementProgress(quest, DependencyPanels.teamData());
+        if (progress != null) {
+            TextField requirement = new TextField(this).setMaxWidth(width - 10).setText(progress);
+            requirement.setPos(5, contentTop - 1);
+            add(requirement);
+            contentTop += requirement.height + 4;
+        }
         if (dependencies.size() > 1) {
             SimpleTextButton toggle = SimpleTextButton.create(
                     this,
                     filterLabel(),
                     Icon.empty(),
                     mouse -> DependencyPanels.stepFilter(owner, !mouse.isRight()),
-                    requirementText().copy().withStyle(ChatFormatting.GRAY),
                     Component.translatable("questaddons.gui.dependencies.filter.tooltip"));
             toggle.setPosAndSize(4, contentTop, width - 8, 14);
             add(toggle);
@@ -147,16 +151,6 @@ public final class QuestDependencyPanel extends Panel {
         return Component.translatable(
                 "questaddons.gui.dependencies.filter",
                 Component.translatable("questaddons.gui.dependencies.filter." + name, count));
-    }
-
-    private Component requirementText() {
-        if (quest.getMinRequiredDependencies() > 0) {
-            return Component.translatable("ftbquests.quest.min_required_header", quest.getMinRequiredDependencies());
-        }
-        String id = ((QuestAccessor) (Object) quest)
-                .questaddons$dependencyRequirement()
-                .getId();
-        return Component.translatable("ftbquests.quest.dependency_requirement." + id);
     }
 
     boolean needsRefresh() {
