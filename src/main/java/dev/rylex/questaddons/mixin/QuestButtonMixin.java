@@ -4,22 +4,18 @@ import dev.ftb.mods.ftblibrary.ui.ContextMenuItem;
 import dev.ftb.mods.ftblibrary.ui.Theme;
 import dev.ftb.mods.ftblibrary.ui.Widget;
 import dev.ftb.mods.ftblibrary.ui.input.MouseButton;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftbquests.client.ClientQuestFile;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestButton;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestScreen;
 import dev.ftb.mods.ftbquests.net.EditObjectMessage;
 import dev.ftb.mods.ftbquests.quest.Movable;
 import dev.ftb.mods.ftbquests.quest.Quest;
-import dev.ftb.mods.ftbquests.quest.TeamData;
 import dev.rylex.questaddons.client.ChangeShapeForAll;
 import dev.rylex.questaddons.client.ClickGestureGuard;
 import dev.rylex.questaddons.client.DependencyHighlight;
-import dev.rylex.questaddons.client.DependencyPanels;
 import dev.rylex.questaddons.client.QuestAddonsKeys;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -99,19 +95,6 @@ public abstract class QuestButtonMixin {
             GuiGraphics graphics, Theme theme, int x, int y, int w, int h, CallbackInfo ci) {
         if (DependencyHighlight.isQuest(questScreen, quest)) {
             DependencyHighlight.outlineAround(graphics, x, y, w, h);
-        }
-    }
-
-    @Inject(method = "addMouseOverText", at = @At("TAIL"))
-    private void questaddons$addRequirementProgress(TooltipList list, CallbackInfo ci) {
-        TeamData data = DependencyPanels.teamData();
-        if (data == null || data.isCompleted(quest) || data.areDependenciesComplete(quest)) {
-            return;
-        }
-
-        Component progress = DependencyPanels.requirementProgress(quest, data);
-        if (progress != null) {
-            list.add(progress);
         }
     }
 }
