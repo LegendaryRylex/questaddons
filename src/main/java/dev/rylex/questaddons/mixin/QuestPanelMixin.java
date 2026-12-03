@@ -1,9 +1,13 @@
 package dev.rylex.questaddons.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.widget.Panel;
+import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftbquests.client.ClientQuestFile;
+import dev.ftb.mods.ftbquests.client.gui.quests.QuestButton;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestPanel;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestScreen;
 import dev.rylex.questaddons.client.BoxSelectState;
@@ -11,7 +15,9 @@ import dev.rylex.questaddons.client.GridSnap;
 import dev.rylex.questaddons.client.QuestAddonsKeys;
 import dev.rylex.questaddons.client.QuestWindows;
 import dev.rylex.questaddons.client.SplitView;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import org.joml.Matrix3x2fStack;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -109,6 +115,47 @@ public abstract class QuestPanelMixin {
     @ModifyVariable(method = "draw", at = @At("STORE"), name = "snap")
     private double questaddons$gridSnap(double original) {
         return GridSnap.SNAP;
+    }
+
+    @WrapOperation(
+            method = "drawOffsetBackground",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Ldev/ftb/mods/ftbquests/client/gui/quests/QuestPanel;renderConnection(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Ldev/ftb/mods/ftblibrary/icon/Icon;Ldev/ftb/mods/ftbquests/client/gui/quests/QuestButton;Ldev/ftb/mods/ftbquests/client/gui/quests/QuestButton;Lorg/joml/Matrix3x2fStack;FIIIIIF)V",
+                            ordinal = 0))
+    private void questaddons$skipHighlightedConnection(
+            QuestPanel panel,
+            GuiGraphicsExtractor graphics,
+            Icon<?> texture,
+            QuestButton quest,
+            QuestButton dependency,
+            Matrix3x2fStack pose,
+            float width,
+            int red,
+            int green,
+            int blue,
+            int alpha,
+            int startAlpha,
+            float offset,
+            Operation<Void> original) {
+        if (!quest.isMouseOver() && !dependency.isMouseOver()) {
+            original.call(
+                    panel,
+                    graphics,
+                    texture,
+                    quest,
+                    dependency,
+                    pose,
+                    width,
+                    red,
+                    green,
+                    blue,
+                    alpha,
+                    startAlpha,
+                    offset);
+        }
     }
 
     @Inject(method = "checkMouseOver", at = @At("HEAD"), cancellable = true)
