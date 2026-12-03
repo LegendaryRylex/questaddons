@@ -277,6 +277,9 @@ public final class QuestDependencyPanel extends Panel {
                         if (mouse.isLeft()) {
                             playClickSound();
                             QuestWindows.openFrom(owner, task);
+                        } else if (mouse.isRight()) {
+                            playClickSound();
+                            QuestWindows.goToFrom(owner, task);
                         }
                         return true;
                     }
@@ -294,9 +297,14 @@ public final class QuestDependencyPanel extends Panel {
             if (super.mousePressed(button)) {
                 return true;
             }
-            if (isMouseOver() && button.isLeft() && entry.navigable()) {
-                playClickSound();
-                QuestWindows.openFrom(owner, entry.dependency());
+            if (isMouseOver() && entry.navigable()) {
+                if (button.isLeft()) {
+                    playClickSound();
+                    QuestWindows.openFrom(owner, entry.dependency());
+                } else if (button.isRight()) {
+                    playClickSound();
+                    QuestWindows.goToFrom(owner, entry.dependency());
+                }
             }
             return isMouseOver();
         }

@@ -47,7 +47,7 @@ public final class QuestWindows {
     @Nullable
     private static PendingOpen pendingOpen;
 
-    private record PendingOpen(ViewQuestPanel source, QuestObject target) {}
+    private record PendingOpen(ViewQuestPanel source, QuestObject target, boolean inBook) {}
 
     private record SavedWindow(long questId, int x, int y, DependencyPanels.Mode mode) {}
 
@@ -159,7 +159,11 @@ public final class QuestWindows {
     }
 
     public static void openFrom(ViewQuestPanel source, QuestObject target) {
-        pendingOpen = new PendingOpen(source, target);
+        pendingOpen = new PendingOpen(source, target, false);
+    }
+
+    public static void goToFrom(ViewQuestPanel source, QuestObject target) {
+        pendingOpen = new PendingOpen(source, target, true);
     }
 
     public static void keep(ViewQuestPanel panel) {
@@ -267,6 +271,14 @@ public final class QuestWindows {
         }
 
         pendingOpen = null;
+        if (open.inBook()) {
+            QuestObject destination = open.target() instanceof Task task ? task.getQuest() : open.target();
+            if (destination.isValid()) {
+                screen.open(destination, true);
+            }
+            return;
+        }
+
         ViewQuestPanel source = open.source();
         if (!(source instanceof FloatingQuestPanel)) {
             source = detach(screen, source);
