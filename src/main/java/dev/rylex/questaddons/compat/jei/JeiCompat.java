@@ -1,6 +1,9 @@
 package dev.rylex.questaddons.compat.jei;
 
 import dev.rylex.questaddons.client.LegacyLinks;
+import dev.rylex.questaddons.client.RecipeChoice;
+import dev.rylex.questaddons.client.RecipeTarget;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.item.ItemStack;
@@ -25,6 +28,10 @@ public final class JeiCompat {
 
     public static void showRecipes(ItemStack stack, boolean uses) {
         QuestAddonsJeiPlugin.showRecipes(stack, uses);
+    }
+
+    public static List<RecipeChoice> recipesMaking(RecipeTarget target) {
+        return JeiRecipeLinks.making(target);
     }
 
     public static Optional<LegacyLinks.Output> recipeOutput(String category, String recipeId) {

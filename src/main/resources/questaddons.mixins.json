@@ -4,6 +4,7 @@
   "package": "dev.rylex.questaddons.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "BaseCraftableContentsWidgetMixin",
     "BaseScreenQuestWindowsMixin",
     "BaseScreenSplitMixin",
     "ButtonListSearchMixin",

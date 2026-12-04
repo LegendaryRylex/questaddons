@@ -40,6 +40,7 @@ All unbound by default. Set them in Controls under "Quest Addons". Editing keybi
   - Command Link and Copy Link: a link that runs a command or copies text.
   - Font: any loaded font, from a list that previews each one.
   - GuideMe Link and Patchouli Link: pick a page or entry to add a `docs:` link to it (needs FTB XMod Compat in game).
+- **Recipe** in FTB Quests' item and fluid settings lists only the recipes that make that item or fluid (for a bucket, also the ones that make its fluid), grouped by recipe type with the machine's icon and recipe ID, plus a whole type or any recipe. Picking one fills in Recipe Type and Recipe ID. Needs JEI.
 
 ## Images in text
 

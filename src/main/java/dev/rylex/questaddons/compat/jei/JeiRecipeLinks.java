@@ -1,10 +1,19 @@
 package dev.rylex.questaddons.compat.jei;
 
 import dev.rylex.questaddons.client.LegacyLinks;
+import dev.rylex.questaddons.client.RecipeChoice;
+import dev.rylex.questaddons.client.RecipeTarget;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.neoforge.NeoForgeTypes;
+import mezz.jei.api.recipe.IFocus;
+import mezz.jei.api.recipe.IFocusFactory;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.RecipeIngredientRole;
@@ -13,9 +22,62 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 final class JeiRecipeLinks {
     private JeiRecipeLinks() {}
+
+    static List<RecipeChoice> making(RecipeTarget target) {
+        IJeiRuntime runtime = QuestAddonsJeiPlugin.runtime();
+        if (runtime == null) {
+            return List.of();
+        }
+        IRecipeManager recipes = runtime.getRecipeManager();
+        List<IFocus<?>> focuses = focuses(runtime.getJeiHelpers().getFocusFactory(), target);
+        List<RecipeChoice> choices = new ArrayList<>();
+        recipes.createRecipeCategoryLookup()
+                .limitFocus(focuses)
+                .get()
+                .sorted(Comparator.comparing(
+                        category -> category.getTitle().getString(), String.CASE_INSENSITIVE_ORDER))
+                .forEach(category -> addChoices(recipes, category, focuses, choices));
+        return choices;
+    }
+
+    private static List<IFocus<?>> focuses(IFocusFactory factory, RecipeTarget target) {
+        if (target.isFluid()) {
+            return List.of(fluidFocus(factory, target.fluid()));
+        }
+        IFocus<ItemStack> item =
+                factory.createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, target.stack());
+        return BucketRecipes.fluid(target.stack())
+                .<List<IFocus<?>>>map(fluid -> List.of(item, fluidFocus(factory, fluid)))
+                .orElseGet(() -> List.of(item));
+    }
+
+    private static IFocus<FluidStack> fluidFocus(IFocusFactory factory, FluidStack fluid) {
+        return factory.createFocus(RecipeIngredientRole.OUTPUT, NeoForgeTypes.FLUID_STACK, fluid);
+    }
+
+    private static <T> void addChoices(
+            IRecipeManager recipes, IRecipeCategory<T> category, List<IFocus<?>> focuses, List<RecipeChoice> choices) {
+        RecipeType<T> type = category.getRecipeType();
+        String uid = type.getUid().toString();
+        ItemStack catalyst = recipes.createRecipeCatalystLookup(type)
+                .getItemStack()
+                .findFirst()
+                .orElse(ItemStack.EMPTY);
+        choices.add(new RecipeChoice(uid, "", category.getTitle(), catalyst));
+        recipes.createRecipeLookup(type)
+                .limitFocus(focuses)
+                .get()
+                .map(category::getRegistryName)
+                .filter(Objects::nonNull)
+                .map(ResourceLocation::toString)
+                .distinct()
+                .sorted()
+                .forEach(id -> choices.add(new RecipeChoice(uid, id, category.getTitle(), catalyst)));
+    }
 
     static Optional<LegacyLinks.Output> output(String category, String recipeId) {
         IJeiRuntime runtime = QuestAddonsJeiPlugin.runtime();
