@@ -1,9 +1,16 @@
 package dev.rylex.questaddons.client;
 
 import com.mojang.datafixers.util.Either;
+import dev.ftb.mods.ftblibrary.ui.Panel;
+import dev.ftb.mods.ftblibrary.ui.ScreenWrapper;
+import dev.ftb.mods.ftblibrary.ui.Widget;
+import dev.ftb.mods.ftbquests.client.gui.quests.QuestScreen;
+import dev.ftb.mods.ftbquests.client.gui.quests.embedded.FluidContentsWidget;
+import dev.ftb.mods.ftbquests.client.gui.quests.embedded.ItemContentsWidget;
 import dev.rylex.questaddons.QuestAddons;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -21,6 +28,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RenderTooltipEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
@@ -52,9 +61,40 @@ public final class ItemLinkTooltip {
         event.register(Title.class, title -> title);
     }
 
+    private static Optional<RecipeTarget> hoveredEmbed() {
+        if (Minecraft.getInstance().screen instanceof ScreenWrapper wrapper
+                && wrapper.getGui() instanceof QuestScreen screen
+                && screen.viewQuestPanel.isMouseOver()) {
+            return hoveredEmbed(screen.viewQuestPanel);
+        }
+        return Optional.empty();
+    }
+
+    private static Optional<RecipeTarget> hoveredEmbed(Panel panel) {
+        for (Widget widget : panel.getWidgets()) {
+            if (!widget.isMouseOver()) {
+                continue;
+            }
+            if (widget instanceof ItemContentsWidget item) {
+                return Optional.of(RecipeTarget.item(item.getResource()));
+            }
+            if (widget instanceof FluidContentsWidget fluid) {
+                return Optional.of(
+                        RecipeTarget.fluid(new FluidStack(fluid.getResource().getFluid(), FluidType.BUCKET_VOLUME)));
+            }
+            if (widget instanceof Panel child) {
+                Optional<RecipeTarget> found = hoveredEmbed(child);
+                if (found.isPresent()) {
+                    return found;
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
     @SubscribeEvent
     public static void onGatherComponents(RenderTooltipEvent.GatherComponents event) {
-        RecipeTarget target = pending;
+        RecipeTarget target = pending != null ? pending : hoveredEmbed().orElse(null);
         pending = null;
         List<Either<FormattedText, TooltipComponent>> elements = event.getTooltipElements();
         if (target == null || elements.isEmpty()) {
