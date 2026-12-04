@@ -6,8 +6,11 @@ import dev.rylex.questaddons.client.RecipeTarget;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
 
 public final class JeiCompat {
     public static final String MOD_ID = "jei";
@@ -28,6 +31,11 @@ public final class JeiCompat {
 
     public static void showRecipes(ItemStack stack, boolean uses) {
         QuestAddonsJeiPlugin.showRecipes(stack, uses);
+    }
+
+    public static boolean showRecipes(
+            ItemStack stack, FluidStack fluid, ResourceLocation type, @Nullable ResourceLocation recipe) {
+        return JeiRecipeLinks.show(stack, fluid, type, recipe);
     }
 
     public static List<RecipeChoice> recipesMaking(RecipeTarget target) {

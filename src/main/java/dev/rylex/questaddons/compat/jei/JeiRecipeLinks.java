@@ -1,5 +1,6 @@
 package dev.rylex.questaddons.compat.jei;
 
+import dev.rylex.questaddons.client.BucketRecipes;
 import dev.rylex.questaddons.client.LegacyLinks;
 import dev.rylex.questaddons.client.RecipeChoice;
 import dev.rylex.questaddons.client.RecipeTarget;
@@ -23,6 +24,8 @@ import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
 
 final class JeiRecipeLinks {
     private JeiRecipeLinks() {}
@@ -57,6 +60,38 @@ final class JeiRecipeLinks {
 
     private static IFocus<FluidStack> fluidFocus(IFocusFactory factory, FluidStack fluid) {
         return factory.createFocus(RecipeIngredientRole.OUTPUT, NeoForgeTypes.FLUID_STACK, fluid);
+    }
+
+    static boolean show(
+            ItemStack stack, FluidStack fluid, ResourceLocation typeId, @Nullable ResourceLocation recipeId) {
+        IJeiRuntime runtime = QuestAddonsJeiPlugin.runtime();
+        if (runtime == null) {
+            return false;
+        }
+        IFocusFactory factory = runtime.getJeiHelpers().getFocusFactory();
+        List<IFocus<?>> focuses = List.of(
+                factory.createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, stack),
+                fluidFocus(factory, fluid));
+        return runtime.getJeiHelpers()
+                .getRecipeType(typeId)
+                .map(type -> show(runtime, type, focuses, recipeId))
+                .orElse(false);
+    }
+
+    private static <T> boolean show(
+            IJeiRuntime runtime, RecipeType<T> type, List<IFocus<?>> focuses, @Nullable ResourceLocation recipeId) {
+        IRecipeManager recipes = runtime.getRecipeManager();
+        IRecipeCategory<T> category = recipes.getRecipeCategory(type);
+        List<T> matching = recipes.createRecipeLookup(type)
+                .limitFocus(focuses)
+                .get()
+                .filter(recipe -> recipeId == null || recipeId.equals(category.getRegistryName(recipe)))
+                .toList();
+        if (matching.isEmpty()) {
+            return false;
+        }
+        runtime.getRecipesGui().showRecipes(category, matching, focuses);
+        return true;
     }
 
     private static <T> void addChoices(

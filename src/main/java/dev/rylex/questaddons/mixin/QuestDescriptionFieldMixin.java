@@ -8,6 +8,7 @@ import dev.ftb.mods.ftblibrary.ui.TextField;
 import dev.ftb.mods.ftblibrary.ui.Theme;
 import dev.ftb.mods.ftblibrary.ui.WidgetType;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestDescriptionTextField;
+import dev.rylex.questaddons.client.BucketRecipes;
 import dev.rylex.questaddons.client.InlineImages;
 import dev.rylex.questaddons.client.ItemLinkTooltip;
 import java.util.Optional;
@@ -110,7 +111,7 @@ public abstract class QuestDescriptionFieldMixin extends TextField {
 
     @Inject(method = "handleCustomClickEvent", at = @At("HEAD"), cancellable = true)
     private void questaddons$runImageClick(Style style, CallbackInfoReturnable<Boolean> cir) {
-        if (InlineImages.click(style)) {
+        if (InlineImages.click(style) || BucketRecipes.click(style)) {
             cir.setReturnValue(true);
         }
     }

@@ -15,6 +15,7 @@
     "ChapterPanelMixin",
     "ExpandChaptersButtonMixin",
     "GroupedRowPanelAccessor",
+    "ItemContentsWidgetMixin",
     "ItemTaskMixin",
     "KeyMixin",
     "MultilineTextEditorOuterPanelMixin",
