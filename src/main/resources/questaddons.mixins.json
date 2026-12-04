@@ -18,7 +18,6 @@
     "KeyMixin",
     "MultilineTextEditorOuterPanelMixin",
     "MultilineTextEditorScreenMixin",
-    "MultilineTextEditorToolbarMixin",
     "NetClientSplitMixin",
     "OtherButtonsPanelSplitMixin",
     "OtherButtonsPanelTopMixin",
@@ -27,7 +26,6 @@
     "PinnedQuestsTrackerMixin",
     "QuestAccessor",
     "QuestButtonMixin",
-    "QuestDescriptionConfigMixin",
     "QuestDescriptionFieldMixin",
     "QuestObjectButtonMixin",
     "QuestPanelMixin",
@@ -42,7 +40,6 @@
     "ScreenWrapperSplitMixin",
     "TaskAccessor",
     "TaskButtonMixin",
-    "TextBoxRetypeSelectionMixin",
     "ViewQuestPanelMixin"
   ],
   "injectors": {

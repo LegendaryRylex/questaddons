@@ -506,7 +506,7 @@ public class QuestSearchOverlay extends ModalPanel {
                             chapter.getRawSubtitle().stream()
                                     .filter(line -> !line.isBlank())
                                     .findFirst()
-                                    .map(line -> TextUtils.parseRawText(line, chapter.holderLookup())
+                                    .map(line -> TextUtils.parseRawTextAsComponent(line, chapter.holderLookup())
                                             .getString())
                                     .orElse("");
                         default -> "";

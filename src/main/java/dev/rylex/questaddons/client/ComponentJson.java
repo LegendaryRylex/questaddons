@@ -21,7 +21,7 @@ public final class ComponentJson {
     }
 
     public static String plainLineToJson(String marked, String element, HolderLookup.Provider provider) {
-        Component parsed = TextUtils.parseRawText(marked, provider);
+        Component parsed = TextUtils.parseRawTextAsComponent(marked, provider);
         if (parsed.getString().indexOf(ElementInsertion.MARKER) < 0) {
             parsed =
                     Component.empty().append(parsed).append(Component.literal(String.valueOf(ElementInsertion.MARKER)));

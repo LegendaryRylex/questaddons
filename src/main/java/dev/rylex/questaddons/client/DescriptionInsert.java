@@ -5,7 +5,6 @@ import dev.ftb.mods.ftblibrary.icon.Icons;
 import dev.ftb.mods.ftblibrary.icon.ItemIcon;
 import dev.ftb.mods.ftblibrary.ui.ContextMenuItem;
 import dev.rylex.questaddons.compat.guideme.GuideMeCompat;
-import dev.rylex.questaddons.compat.jei.JeiCompat;
 import dev.rylex.questaddons.compat.patchouli.PatchouliCompat;
 import java.util.List;
 import java.util.function.BooleanSupplier;
@@ -25,27 +24,6 @@ public enum DescriptionInsert {
         @Override
         public void open(InsertContext context) {
             context.menu(KeybindMenu.items(context::put));
-        }
-    },
-    HOVER_TEXT("hover_text", () -> Icons.INFO) {
-        @Override
-        public void open(InsertContext context) {
-            context.prompt(
-                    prompt(),
-                    "",
-                    tooltip -> context.put(context.label(PLACEHOLDER)
-                            .withStyle(style -> style.withHoverEvent(
-                                    new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(tooltip))))));
-        }
-    },
-    ITEM("item", () -> Icons.DIAMOND) {
-        @Override
-        public void open(InsertContext context) {
-            context.pickItemOrFluid(target -> context.put(context.label(target.name())
-                    .withStyle(style -> target.isFluid()
-                            ? FluidLink.apply(style, target.fluid())
-                            : style.withHoverEvent(new HoverEvent(
-                                    HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(target.stack()))))));
         }
     },
     COMMAND("command", () -> ItemIcon.getItemIcon(Items.COMMAND_BLOCK)) {
@@ -95,17 +73,6 @@ public enum DescriptionInsert {
                     choice(context, "questaddons.gui.insert_side_image.item_right", SIDE_HEIGHT, "right", true)));
         }
     },
-    RECIPE("recipe", () -> ItemIcon.getItemIcon(Items.CRAFTING_TABLE), JeiCompat::isLoaded) {
-        @Override
-        public void open(InsertContext context) {
-            context.menu(JeiCompat.recipeTargets().stream()
-                    .map(target -> new ContextMenuItem(
-                            MenuLabel.of(target.name().getString(), target.id()),
-                            target.icon(),
-                            button -> context.menu(recipeItems(target, context))))
-                    .toList());
-        }
-    },
     GUIDEME("guideme", () -> Icons.BOOK, GuideMeCompat::isLoaded) {
         @Override
         public void open(InsertContext context) {
@@ -125,7 +92,6 @@ public enum DescriptionInsert {
     private static final String JSON = ".json";
     private static final int INLINE_HEIGHT = 8;
     private static final int SIDE_HEIGHT = 32;
-    private static final int RECIPE_ID_WIDTH = 300;
     private static final List<String> VALIGNS = List.of("top", "center", "bottom");
 
     private final String name;
@@ -227,22 +193,6 @@ public enum DescriptionInsert {
                                 .append(Component.literal(FONT_SAMPLE).withStyle(style -> style.withFont(font))),
                         Icon.empty(),
                         button -> picked.accept(font)))
-                .toList();
-    }
-
-    private static List<ContextMenuItem> recipeItems(RecipeTarget target, InsertContext context) {
-        List<RecipeLink> links = JeiCompat.recipesMaking(target);
-        if (links.isEmpty()) {
-            return List.of(new ContextMenuItem(
-                    Component.translatable("questaddons.gui.insert_recipe.none"), Icon.empty(), button -> {}));
-        }
-        return links.stream()
-                .map(link -> new ContextMenuItem(
-                        MenuLabel.of(link.category().getString(), link.recipe(), RECIPE_ID_WIDTH),
-                        link.catalyst().isEmpty() ? Icon.empty() : ItemIcon.getItemIcon(link.catalyst()),
-                        button -> context.put(context.label(target.name()).withStyle(style -> style.withUnderlined(true)
-                                .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, link.value()))
-                                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, link.category()))))))
                 .toList();
     }
 

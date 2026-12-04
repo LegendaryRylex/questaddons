@@ -10,6 +10,14 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class ToolbarElementsTest {
+    private static final String FTB_LINK_TEMPLATE =
+            "{ \"text\": \"%s\", \"underlined\": true, \"clickEvent\": { \"action\": \"%s\", \"value\": \"%s\" } }";
+
+    private static String link(String text, String action, String value) {
+        return ToolbarElements.fromTemplate(selection -> FTB_LINK_TEMPLATE.formatted(selection, action, value), text)
+                .orElseThrow();
+    }
+
     private static String apply(String marked, String element) {
         int start = marked.indexOf('|');
         int end = marked.lastIndexOf('|') - 1;
@@ -20,7 +28,7 @@ class ToolbarElementsTest {
 
     @Test
     void questLinkStylesPartOfAnExistingArrayLine() {
-        String link = ToolbarElements.link("Iron", "change_page", "1A2B");
+        String link = link("Iron", "change_page", "1A2B");
         assertEquals(
                 "[ \"Smelt \", {\"text\": \"Iron\", \"underlined\": true, \"clickEvent\": {\"action\": \"change_page\", \"value\": \"1A2B\"}}, \" now\" ]",
                 apply("[ \"Smelt |Iron| now\" ]", link));
@@ -28,7 +36,7 @@ class ToolbarElementsTest {
 
     @Test
     void questLinkKeepsTheStyleOfTheObjectItSplits() {
-        String link = ToolbarElements.link("Iron", "change_page", "1A2B");
+        String link = link("Iron", "change_page", "1A2B");
         assertEquals(
                 "[ {\"text\": \"Smelt \", \"color\": \"gold\"}, {\"text\": \"Iron\", \"color\": \"gold\", \"underlined\": true, \"clickEvent\": {\"action\": \"change_page\", \"value\": \"1A2B\"}} ]",
                 apply("{ \"text\": \"Smelt |Iron|\", \"color\": \"gold\" }", link));
@@ -38,7 +46,7 @@ class ToolbarElementsTest {
     void linkTextIsEscaped() {
         assertEquals(
                 "{\"text\": \"a\\\"b\", \"underlined\": true, \"clickEvent\": {\"action\": \"open_url\", \"value\": \"https://x.y\"}}",
-                ToolbarElements.link("a\"b", "open_url", "https://x.y"));
+                link("a\"b", "open_url", "https://x.y"));
     }
 
     @Test

@@ -80,18 +80,6 @@ public final class InlineImages {
         return flatten(component).stream().anyMatch(ImagePiece.class::isInstance);
     }
 
-    public static boolean isImageOnly(Component component) {
-        int images = 0;
-        for (Piece piece : flatten(component)) {
-            if (piece instanceof ImagePiece) {
-                images++;
-            } else if (piece instanceof TextPiece text && !text.text().isBlank()) {
-                return false;
-            }
-        }
-        return images == 1;
-    }
-
     public static Layout layout(Component component, Font font, int maxWidth, int spacing) {
         List<Piece> flow = new ArrayList<>();
         ImagePiece left = null;

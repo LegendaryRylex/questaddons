@@ -35,8 +35,8 @@ public final class ItemLinkTooltip {
     private ItemLinkTooltip() {}
 
     public static void hover(Optional<Style> style) {
-        pending = style.flatMap(
-                        found -> FluidLink.fluid(found).map(RecipeTarget::fluid).or(() -> item(found)))
+        pending = style.flatMap(found ->
+                        item(found).or(() -> RecipeClickLink.target(found).filter(RecipeTarget::isFluid)))
                 .orElse(null);
     }
 

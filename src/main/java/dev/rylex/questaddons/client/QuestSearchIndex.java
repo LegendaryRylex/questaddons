@@ -6,6 +6,10 @@ import dev.ftb.mods.ftbquests.quest.Quest;
 import dev.ftb.mods.ftbquests.quest.QuestObjectBase;
 import dev.ftb.mods.ftbquests.quest.TeamData;
 import dev.ftb.mods.ftbquests.util.TextUtils;
+import dev.ftb.mods.ftbquests.util.component.FluidContentLine;
+import dev.ftb.mods.ftbquests.util.component.ItemContentLine;
+import dev.ftb.mods.ftbquests.util.component.QuestDescriptionLine;
+import dev.ftb.mods.ftbquests.util.component.TextContentLine;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.HashMap;
@@ -51,8 +55,8 @@ public final class QuestSearchIndex {
                 case Quest quest -> {
                     shownBuilder.add(doc, quest.getSubtitle().getString());
                     List<String> text = new ArrayList<>();
-                    for (Component line : quest.getDescription()) {
-                        String plain = line.getString();
+                    for (QuestDescriptionLine line : quest.getDescription()) {
+                        String plain = searchText(line);
                         detailsBuilder.add(doc, plain);
                         String stripped = ChatFormatting.stripFormatting(plain).strip();
                         if (!stripped.isEmpty() && !stripped.startsWith("{")) {
@@ -65,7 +69,7 @@ public final class QuestSearchIndex {
                     for (String line : chapter.getRawSubtitle()) {
                         shownBuilder.add(
                                 doc,
-                                TextUtils.parseRawText(line, chapter.holderLookup())
+                                TextUtils.parseRawTextAsComponent(line, chapter.holderLookup())
                                         .getString());
                     }
                 }
@@ -74,6 +78,15 @@ public final class QuestSearchIndex {
         }
         this.shown = shownBuilder.build();
         this.details = detailsBuilder.build();
+    }
+
+    private static String searchText(QuestDescriptionLine line) {
+        return switch (line) {
+            case TextContentLine text -> text.getComponent().getString();
+            case ItemContentLine item -> item.getResource().getHoverName().getString();
+            case FluidContentLine fluid -> fluid.getResource().getName().getString();
+            default -> "";
+        };
     }
 
     public static boolean matches(QuestObjectBase object, String query, Object screen) {

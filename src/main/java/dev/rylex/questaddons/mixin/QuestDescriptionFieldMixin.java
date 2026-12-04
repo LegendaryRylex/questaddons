@@ -7,11 +7,9 @@ import dev.ftb.mods.ftblibrary.ui.Panel;
 import dev.ftb.mods.ftblibrary.ui.TextField;
 import dev.ftb.mods.ftblibrary.ui.Theme;
 import dev.ftb.mods.ftblibrary.ui.WidgetType;
+import dev.ftb.mods.ftbquests.client.gui.quests.QuestDescriptionTextField;
 import dev.rylex.questaddons.client.InlineImages;
-import dev.rylex.questaddons.client.InlineTextField;
 import dev.rylex.questaddons.client.ItemLinkTooltip;
-import dev.rylex.questaddons.client.ItemRecipeClick;
-import dev.rylex.questaddons.client.RecipeLinkClick;
 import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -24,8 +22,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(targets = "dev.ftb.mods.ftbquests.client.gui.quests.ViewQuestPanel$QuestDescriptionField", remap = false)
-public abstract class QuestDescriptionFieldMixin extends TextField implements InlineTextField {
+@Mixin(value = QuestDescriptionTextField.class, remap = false)
+public abstract class QuestDescriptionFieldMixin extends TextField {
+    @Unique
+    private @Nullable Component questaddons$text;
+
     @Unique
     private InlineImages.@Nullable Layout questaddons$inline;
 
@@ -34,17 +35,19 @@ public abstract class QuestDescriptionFieldMixin extends TextField implements In
     }
 
     @Override
-    public void questaddons$setInline(InlineImages.@Nullable Layout layout) {
-        questaddons$inline = layout;
-        if (layout != null) {
-            setHeight(layout.height());
-        }
+    public TextField setText(Component text) {
+        questaddons$text = InlineImages.hasImages(text) ? text : null;
+        questaddons$inline = null;
+        TextField result = super.setText(text);
+        questaddons$layOut();
+        return result;
     }
 
     @Override
-    public TextField setText(Component text) {
-        questaddons$inline = null;
-        return super.setText(text);
+    public TextField reflow() {
+        TextField result = super.reflow();
+        questaddons$layOut();
+        return result;
     }
 
     @Override
@@ -54,6 +57,16 @@ public abstract class QuestDescriptionFieldMixin extends TextField implements In
             setHeight(questaddons$inline.height());
         }
         return result;
+    }
+
+    @Unique
+    private void questaddons$layOut() {
+        if (questaddons$text == null) {
+            return;
+        }
+        questaddons$inline =
+                InlineImages.layout(questaddons$text, getGui().getTheme().getFont(), maxWidth, textSpacing);
+        setHeight(questaddons$inline.height());
     }
 
     @Override
@@ -96,20 +109,6 @@ public abstract class QuestDescriptionFieldMixin extends TextField implements In
     }
 
     @Inject(method = "handleCustomClickEvent", at = @At("HEAD"), cancellable = true)
-    private void questaddons$showItemRecipes(Style style, CallbackInfoReturnable<Boolean> cir) {
-        if (ItemRecipeClick.show(style)) {
-            cir.setReturnValue(true);
-        }
-    }
-
-    @Inject(method = "handleCustomClickEvent", at = @At("HEAD"), cancellable = true)
-    private void questaddons$openRecipeLink(Style style, CallbackInfoReturnable<Boolean> cir) {
-        if (RecipeLinkClick.open(style)) {
-            cir.setReturnValue(true);
-        }
-    }
-
-    @Inject(method = "handleCustomClickEvent", at = @At("HEAD"), cancellable = true)
     private void questaddons$runImageClick(Style style, CallbackInfoReturnable<Boolean> cir) {
         if (InlineImages.click(style)) {
             cir.setReturnValue(true);
@@ -122,7 +121,7 @@ public abstract class QuestDescriptionFieldMixin extends TextField implements In
                     @At(
                             value = "INVOKE",
                             target =
-                                    "Ldev/ftb/mods/ftbquests/client/gui/quests/ViewQuestPanel$QuestDescriptionField;getComponentStyleAt(Ldev/ftb/mods/ftblibrary/ui/Theme;II)Ljava/util/Optional;"))
+                                    "Ldev/ftb/mods/ftbquests/client/gui/quests/QuestDescriptionTextField;getComponentStyleAt(Ldev/ftb/mods/ftblibrary/ui/Theme;II)Ljava/util/Optional;"))
     private Optional<Style> questaddons$markItemTooltip(Optional<Style> style) {
         ItemLinkTooltip.hover(style);
         return style;

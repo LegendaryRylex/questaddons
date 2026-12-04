@@ -2,7 +2,7 @@
 
 Editor tools for FTB Quests. Client-side only: edits go through FTB Quests' own editor packets, so nothing is needed on the server.
 
-Requires NeoForge for Minecraft 1.21.1 and FTB Quests 2101.1.37 or newer.
+Requires NeoForge for Minecraft 1.21.1 and FTB Quests 2101.1.40 or newer.
 
 ## Keybinds
 
@@ -17,8 +17,7 @@ All unbound by default. Set them in Controls under "Quest Addons". Editing keybi
 | Split View | Opens a second chapter side by side. Both halves are editable, and the split survives a trip to the recipe viewer. Press again to close. |
 | Split View Stacked | Same, with one chapter above the other. |
 | JSON Fixer | Runs the description editor's JSON Fixer. |
-| Live Preview | Shows or hides the description editor's Live Preview. |
-| Insert Keybind, Hover Text, Item or Fluid, Command Link, Copy Link, Font, Inline Image, Side Image, Recipe Link, GuideMe Link, Patchouli Link | Opens that insert button in the description editor. Recipe Link needs JEI, GuideMe Link and Patchouli Link need their mod. |
+| Insert Keybind, Command Link, Copy Link, Font, Inline Image, Side Image, GuideMe Link, Patchouli Link | Opens that insert button in the description editor. GuideMe Link and Patchouli Link need their mod. |
 
 ## Quest book
 
@@ -31,19 +30,16 @@ All unbound by default. Set them in Controls under "Quest Addons". Editing keybi
 - Clicking an item task for a fluid bucket opens the recipes that make the fluid instead of the bucket's.
 - Right-clicking a selected quest offers Change Shape for all, which sets one shape on every selected quest.
 - Clicking a quest in the Claim Rewards list opens it in the quest book.
+- Item and fluid names in quest text show the item or fluid icon in their tooltip.
 
 ## Description editor
 
-- **JSON Fixer**, next to Convert to JSON, repairs every broken JSON text line: missing or extra brackets, trailing or missing commas, single or curly quotes, unquoted keys, stray quotes in text, miscased colour names, string booleans, click and hover events in the newer snake_case format, text holding a pasted copy of its own element, click and hover events that do nothing, and a link, tooltip, shift-click text or style split across two copies of the same text. A link or tooltip on empty text moves to the text after it. Formatting codes inside JSON text, such as `&d` or `&#FF8800`, become JSON styles. Lines it can't repair are listed and the cursor jumps to the first.
-- **Insert buttons** add a text element as JSON at the cursor. A plain text line becomes JSON with its colours kept. Links and tooltips wrap the selection, also inside a JSON element's text, where only the selected part takes the new style. The buttons move to a second row when the window is narrow.
+- **JSON Fixer**, next to Convert to JSON, repairs every broken JSON text line: missing or extra brackets, trailing or missing commas, single or curly quotes, unquoted keys, stray quotes in text, miscased colour names, string booleans, click and hover events in the newer snake_case format, text holding a pasted copy of its own element, click and hover events that do nothing, and a link, tooltip, shift-click text or style split across two copies of the same text. A link or tooltip on empty text moves to the text after it. Formatting codes inside JSON text, such as `&d` or `&#FF8800`, become JSON styles. FTB Quests' item, fluid, image and page break lines are checked and repaired as well. Item and fluid names and recipe links from older Quest Addons versions become FTB Quests recipe links. Lines it can't repair are listed and the cursor jumps to the first.
+- **Insert buttons** add a text element as JSON at the cursor. A plain text line becomes JSON with its colours kept. Links and tooltips wrap the selection, also inside a JSON element's text, where only the selected part takes the new style. FTB Quests' own URL, quest link and hover text buttons wrap the selection the same way. The buttons sit in the toolbar's free space and move to a second row when the window is narrow.
   - Keybind: a searchable list of every keybind, bound or not. Each player sees their own key in yellow, with the default on hover.
-  - Hover Text: wraps the selection in a tooltip.
-  - Item or Fluid: pick either from one list, with JEI, Items, Fluids and Inventory search modes. The JEI mode lists only what JEI shows, so hidden and removed items stay out of the search. Adds its name with its tooltip. In the quest book the tooltip shows its icon, and clicking opens its recipes in JEI, REI or EMI (needs FTB XMod Compat).
   - Command Link and Copy Link: a link that runs a command or copies text.
   - Font: any loaded font, from a list that previews each one.
-  - Recipe Link (JEI): pick an item or fluid, then one recipe that makes it, shown with its machine's icon and recipe ID. A bucket also lists the recipes that make its fluid. Adds the name as a link to that recipe, with the recipe type on hover.
   - GuideMe Link and Patchouli Link: pick a page or entry to add a `docs:` link to it (needs FTB XMod Compat in game).
-- **Live Preview** splits the editor, with the text on the left and the rendered description on the right at quest window width. It updates as you type, follows the cursor's page and shows hover text. It opens shown; turn off Open Live Preview with the Editor under Quest Addons in FTB Quests' client settings to start hidden.
 
 ## Images in text
 
@@ -53,6 +49,7 @@ All unbound by default. Set them in Controls under "Quest Addons". Editing keybi
 - `keep_aspect:true` fits the image inside its width and height without stretching it.
 - `{image:item:minecraft:diamond ...}` draws an item or block as it looks in an inventory, with its tooltip on hover and its recipes on click.
 - Hover text and click actions work as they do on a whole-line image.
+- They show in the description editor's Live Preview too.
 - Insert Inline Image adds an image, item or block at the cursor at text height. Insert Side Image puts one left or right of the cursor's paragraph, at its top, middle or bottom, and adds placeholder text on an empty line.
 
 ## Quest windows

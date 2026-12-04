@@ -1,12 +1,10 @@
 package dev.rylex.questaddons.compat.jei;
 
-import dev.rylex.questaddons.client.RecipeLink;
-import dev.rylex.questaddons.client.RecipeTarget;
-import java.util.List;
+import dev.rylex.questaddons.client.LegacyLinks;
+import java.util.Optional;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.fluids.FluidStack;
 
 public final class JeiCompat {
     public static final String MOD_ID = "jei";
@@ -29,27 +27,7 @@ public final class JeiCompat {
         QuestAddonsJeiPlugin.showRecipes(stack, uses);
     }
 
-    public static List<ItemStack> visibleItems() {
-        return JeiIngredients.items();
-    }
-
-    public static List<FluidStack> visibleFluids() {
-        return JeiIngredients.fluids();
-    }
-
-    public static List<RecipeTarget> recipeTargets() {
-        return JeiRecipeLinks.targets();
-    }
-
-    public static List<RecipeLink> recipesMaking(RecipeTarget target) {
-        return JeiRecipeLinks.making(target);
-    }
-
-    public static boolean isRecipeLink(String value) {
-        return value.startsWith(JeiRecipeLinks.SCHEME);
-    }
-
-    public static boolean openRecipeLink(String value) {
-        return JeiRecipeLinks.open(value);
+    public static Optional<LegacyLinks.Output> recipeOutput(String category, String recipeId) {
+        return JeiRecipeLinks.output(category, recipeId);
     }
 }

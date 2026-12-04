@@ -1,7 +1,5 @@
 package dev.rylex.questaddons.mixin;
 
-import dev.ftb.mods.ftblibrary.config.ListConfig;
-import dev.ftb.mods.ftblibrary.config.StringConfig;
 import dev.ftb.mods.ftblibrary.icon.Icons;
 import dev.ftb.mods.ftblibrary.ui.BaseScreen;
 import dev.ftb.mods.ftblibrary.ui.MultilineTextBox;
@@ -17,16 +15,14 @@ import dev.rylex.questaddons.client.ComponentJson;
 import dev.rylex.questaddons.client.DescriptionEditor;
 import dev.rylex.questaddons.client.DescriptionInsert;
 import dev.rylex.questaddons.client.DescriptionJsonFixer;
-import dev.rylex.questaddons.client.DescriptionPreview;
-import dev.rylex.questaddons.client.EditorButton;
+import dev.rylex.questaddons.client.EditorButtonRow;
 import dev.rylex.questaddons.client.ElementInsertion;
 import dev.rylex.questaddons.client.ImageInsertion;
 import dev.rylex.questaddons.client.InsertContext;
-import dev.rylex.questaddons.client.PreviewLayout;
-import dev.rylex.questaddons.client.PreviewTargets;
 import dev.rylex.questaddons.client.ToolbarElements;
 import dev.rylex.questaddons.client.TypedCharGuard;
 import java.util.List;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Whence;
@@ -49,10 +45,6 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
 
     @Shadow
     @Final
-    private ListConfig<String, StringConfig> config;
-
-    @Shadow
-    @Final
     private Panel outerPanel;
 
     @Shadow
@@ -67,8 +59,9 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
     @Final
     private PanelScrollBar scrollBar;
 
-    @Unique
-    private static final int SCROLL_ROOM = 14;
+    @Shadow
+    @Final
+    private PanelScrollBar previewScrollBar;
 
     @Unique
     private static final int LINE_HEIGHT = 9;
@@ -80,83 +73,33 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
     private InsertContext questaddons$insertContext;
 
     @Unique
-    private DescriptionPreview questaddons$preview;
+    private EditorButtonRow questaddons$buttonRow;
 
-    @Unique
-    private int questaddons$savedCursor;
-
-    @Unique
-    private double questaddons$savedScroll;
-
-    @Inject(method = "<init>", at = @At("RETURN"))
-    private void questaddons$createPreview(CallbackInfo ci) {
-        PreviewTargets.Target target = PreviewTargets.find(config);
-        if (target == null) {
-            return;
+    @Override
+    public EditorButtonRow questaddons$buttonRow() {
+        if (questaddons$buttonRow == null) {
+            questaddons$buttonRow = new EditorButtonRow(outerPanel, this);
         }
-        questaddons$preview = new DescriptionPreview(outerPanel, target.quest(), target.viewWidth(), textBox);
-        PreviewLayout.resetToSetting();
-    }
-
-    @Inject(method = "alignWidgets", at = @At("HEAD"))
-    private void questaddons$saveTextView(CallbackInfo ci) {
-        questaddons$savedCursor = textBox.cursorPos();
-        questaddons$savedScroll = textBoxPanel.getScrollY();
+        return questaddons$buttonRow;
     }
 
     @Inject(method = "alignWidgets", at = @At("TAIL"))
-    private void questaddons$splitForPreview(CallbackInfo ci) {
-        if (questaddons$previewShown()) {
-            int top = textBoxPanel.posY;
-            int height = textBoxPanel.height;
-            int area = questaddons$previewArea();
-            int previewWidth = PreviewLayout.previewWidth(questaddons$preview.fixedWidth(), area);
-            int textWidth = area - previewWidth;
-            textBoxPanel.setPosAndSize(2, top, textWidth, height);
-            textBoxPanel.alignWidgets();
-            scrollBar.setX(2 + textWidth + 2);
-            questaddons$preview.setPosAndSize(
-                    2 + textWidth + SCROLL_ROOM + PreviewLayout.GAP, top, previewWidth, height);
+    private void questaddons$placeButtonRow(CallbackInfo ci) {
+        int shift = questaddons$buttonRow().place(toolbarPanel);
+        if (shift == 0) {
+            return;
         }
-        ((PanelAccessor) textBoxPanel).questaddons$setContentHeight(-1);
-        textBox.seekCursor(
-                Whence.ABSOLUTE,
-                Math.min(questaddons$savedCursor, textBox.getText().length()));
-        textBoxPanel.setScrollY(Math.max(0, Math.min(questaddons$savedScroll, textBox.height - textBoxPanel.height)));
+        for (Widget widget : List.of(textBoxPanel, scrollBar, previewScrollBar.getPanel(), previewScrollBar)) {
+            widget.setPosAndSize(widget.posX, widget.posY + shift, widget.width, Math.max(0, widget.height - shift));
+            if (widget instanceof Panel panel) {
+                panel.alignWidgets();
+            }
+        }
     }
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void questaddons$refreshTextHeight(CallbackInfo ci) {
         ((PanelAccessor) textBoxPanel).questaddons$setContentHeight(-1);
-    }
-
-    @Unique
-    private boolean questaddons$previewShown() {
-        return questaddons$preview != null && PreviewLayout.shown();
-    }
-
-    @Unique
-    private int questaddons$previewArea() {
-        return ((Widget) (Object) this).width - 4 - SCROLL_ROOM - PreviewLayout.GAP;
-    }
-
-    @Override
-    public boolean questaddons$hasPreview() {
-        return questaddons$preview != null;
-    }
-
-    @Override
-    public void questaddons$togglePreview() {
-        if (questaddons$preview == null) {
-            return;
-        }
-        PreviewLayout.toggle();
-        ((BaseScreen) (Object) this).refreshWidgets();
-    }
-
-    @Override
-    public List<Widget> questaddons$previewWidgets() {
-        return questaddons$previewShown() ? List.of(questaddons$preview) : List.of();
     }
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
@@ -165,16 +108,11 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
             cir.setReturnValue(true);
             return;
         }
-        toolbarPanel.getWidgets().stream()
-                .filter(EditorButton.class::isInstance)
-                .map(EditorButton.class::cast)
-                .filter(button -> button.pressedBy(key))
-                .findFirst()
-                .ifPresent(button -> {
-                    button.onClicked(MouseButton.LEFT);
-                    TypedCharGuard.swallowNextChar();
-                    cir.setReturnValue(true);
-                });
+        questaddons$buttonRow().pressedBy(key).ifPresent(button -> {
+            button.onClicked(MouseButton.LEFT);
+            TypedCharGuard.swallowNextChar();
+            cir.setReturnValue(true);
+        });
     }
 
     @Override
@@ -212,15 +150,18 @@ public abstract class MultilineTextEditorScreenMixin implements DescriptionEdito
         insert.open(questaddons$insertContext);
     }
 
-    @Inject(method = "doLinkInsertion", at = @At("HEAD"), cancellable = true)
-    private void questaddons$insertLink(String action, String value, CallbackInfo ci) {
+    @Inject(method = "doTextInsertion", at = @At("HEAD"), cancellable = true)
+    private void questaddons$wrapSelection(Function<String, String> template, CallbackInfo ci) {
         MultilineTextBox.StringExtents selected = textBox.getSelected();
         String text = textBox.getText();
-        if (ToolbarElements.singleLine(text, selected.start(), selected.end())) {
-            String selection = text.substring(selected.start(), selected.end());
-            questaddons$put(selected.start(), selected.end(), ToolbarElements.link(selection, action, value));
-            ci.cancel();
+        if (!ToolbarElements.singleLine(text, selected.start(), selected.end())) {
+            return;
         }
+        ToolbarElements.fromTemplate(template::apply, text.substring(selected.start(), selected.end()))
+                .ifPresent(element -> {
+                    questaddons$put(selected.start(), selected.end(), element);
+                    ci.cancel();
+                });
     }
 
     @Inject(method = "insertFormatting(Ljava/lang/String;)V", at = @At("HEAD"), cancellable = true)

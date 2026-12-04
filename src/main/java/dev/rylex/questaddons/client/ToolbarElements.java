@@ -1,8 +1,11 @@
 package dev.rylex.questaddons.client;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 
 public final class ToolbarElements {
@@ -32,15 +35,15 @@ public final class ToolbarElements {
         return ComponentJsonRepair.looksLikeComponent(line);
     }
 
-    public static String link(String text, String action, String value) {
-        JsonObject click = new JsonObject();
-        click.addProperty("action", action);
-        click.addProperty("value", value);
-        JsonObject link = new JsonObject();
-        link.addProperty(TEXT, text);
-        link.addProperty("underlined", true);
-        link.add("clickEvent", click);
-        return JsonSpacing.spaced(link.toString());
+    public static Optional<String> fromTemplate(UnaryOperator<String> template, String text) {
+        String escaped = new JsonPrimitive(text).toString();
+        try {
+            return Optional.of(JsonSpacing.spaced(
+                    JsonParser.parseString(template.apply(escaped.substring(1, escaped.length() - 1)))
+                            .toString()));
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
     }
 
     public static Optional<String> styled(String text, String formatting) {

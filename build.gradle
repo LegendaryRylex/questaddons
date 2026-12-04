@@ -29,6 +29,10 @@ repositories {
         content { includeGroup 'dev.ftb.mods' }
     }
     maven {
+        url = 'https://maven.ftb.dev/snapshots'
+        content { includeGroup 'dev.ftb.mods' }
+    }
+    maven {
         url = 'https://maven.architectury.dev/'
         content { includeGroup 'dev.architectury' }
     }

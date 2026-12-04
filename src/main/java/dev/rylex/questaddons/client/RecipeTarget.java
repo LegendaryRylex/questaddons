@@ -3,7 +3,6 @@ package dev.rylex.questaddons.client;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.ItemIcon;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
@@ -24,12 +23,6 @@ public record RecipeTarget(ItemStack stack, FluidStack fluid) {
 
     public Component name() {
         return isFluid() ? fluid.getHoverName() : stack.getHoverName();
-    }
-
-    public String id() {
-        return isFluid()
-                ? BuiltInRegistries.FLUID.getKey(fluid.getFluid()).toString()
-                : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 
     public Icon icon() {

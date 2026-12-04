@@ -20,6 +20,7 @@ import java.util.regex.Pattern;
 public final class ComponentJsonRepair {
     private static final String CLICK_EVENT = "clickEvent";
     private static final String TOOLTIP_TEXT = "contents";
+    private static final String CUSTOM_KEY = "ftb:custom";
     private static final List<String> IDENTITY_KEYS = List.of("with", "fallback", "separator");
     private static final String INSERTION = "insertion";
     private static final String ENTITY_TYPE = "type";
@@ -53,7 +54,8 @@ public final class ComponentJsonRepair {
             "light_purple",
             "yellow",
             "white");
-    private static final List<String> CLICK_VALUE_KEYS = List.of("url", "command", "page", "path");
+    private static final List<String> CLICK_VALUE_KEYS = List.of("url", "command", "page", "path", "item", "id");
+    private static final Set<String> RECIPE_ACTIONS = Set.of("show_recipe", "show_recipes", "recipe");
     private static final Map<String, String> KEYS = new HashMap<>();
     private static final Pattern STRAY_WRAPPER =
             Pattern.compile("\\{\\s*\"text\"\\s*:\\s*\"(.*?)(?:\"\\s*\\})?", Pattern.DOTALL);
@@ -107,6 +109,9 @@ public final class ComponentJsonRepair {
         if (line.charAt(0) != '{') {
             return false;
         }
+        if (isCustomLine(line)) {
+            return false;
+        }
         if (LenientJson.isQuote(c)) {
             return true;
         }
@@ -118,6 +123,15 @@ public final class ComponentJsonRepair {
         return KEYS.containsKey(line.substring(next, end).toLowerCase(Locale.ROOT))
                 && after < line.length()
                 && (line.charAt(after) == ':' || line.charAt(after) == '=');
+    }
+
+    public static boolean isCustomLine(String line) {
+        return line.startsWith("{")
+                && line.contains(CUSTOM_KEY)
+                && LenientJson.parse(line)
+                        .filter(json ->
+                                json.isJsonObject() && json.getAsJsonObject().has(CUSTOM_KEY))
+                        .isPresent();
     }
 
     public static JsonElement repairLine(JsonElement json) {
@@ -384,6 +398,15 @@ public final class ComponentJsonRepair {
         }
         if (event.has("value")) {
             event.add("value", primitiveAsString(event.get("value")));
+        }
+        if (RECIPE_ACTIONS.contains(action(event))) {
+            event.addProperty("action", "open_url");
+            if (isString(event.get("value"))
+                    && !RecipeLinks.isRecipeLink(event.get("value").getAsString())) {
+                event.addProperty(
+                        "value",
+                        RecipeLinks.SCHEME + event.get("value").getAsString().strip());
+            }
         }
         return event;
     }

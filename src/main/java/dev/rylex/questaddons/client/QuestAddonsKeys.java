@@ -32,8 +32,6 @@ public final class QuestAddonsKeys {
 
     public static final KeyMapping FIX_JSON = unbound("fix_json");
 
-    public static final KeyMapping TOGGLE_PREVIEW = unbound("toggle_preview");
-
     private static final Map<DescriptionInsert, KeyMapping> INSERTS = new EnumMap<>(DescriptionInsert.class);
 
     private QuestAddonsKeys() {}
@@ -56,7 +54,6 @@ public final class QuestAddonsKeys {
             event.register(SPLIT_VIEW);
             event.register(SPLIT_VIEW_STACKED);
             event.register(FIX_JSON);
-            event.register(TOGGLE_PREVIEW);
             Arrays.stream(DescriptionInsert.values())
                     .filter(DescriptionInsert::isAvailable)
                     .forEach(insert -> event.register(

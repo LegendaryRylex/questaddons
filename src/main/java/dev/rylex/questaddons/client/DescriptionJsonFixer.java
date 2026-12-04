@@ -2,6 +2,9 @@ package dev.rylex.questaddons.client;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import dev.ftb.mods.ftbquests.util.component.ContentTypes;
+import dev.rylex.questaddons.compat.jei.JeiCompat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -24,11 +27,22 @@ public final class DescriptionJsonFixer {
         List<Integer> unfixable = new ArrayList<>();
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i].trim();
+            if (ComponentJsonRepair.isCustomLine(line)) {
+                Optional<JsonElement> repaired = LenientJson.parse(line).filter(json -> parsesCustom(json, provider));
+                if (repaired.isEmpty()) {
+                    unfixable.add(i + 1);
+                } else if (strict(line).filter(repaired.get()::equals).isEmpty()) {
+                    lines[i] = repaired.get().toString();
+                    fixed++;
+                }
+                continue;
+            }
             if (!ComponentJsonRepair.looksLikeComponent(line)) {
                 continue;
             }
             Optional<JsonElement> repaired = LenientJson.parse(line)
                     .map(json -> ComponentJsonRepair.repairLine(json, DescriptionJsonFixer::name))
+                    .filter(json -> LegacyLinks.migrate(json, DescriptionJsonFixer::recipeOutput))
                     .filter(json -> parses(json, provider));
             if (repaired.isEmpty()) {
                 unfixable.add(i + 1);
@@ -73,6 +87,16 @@ public final class DescriptionJsonFixer {
     private static Optional<String> name(String key) {
         Language language = Language.getInstance();
         return language.has(key) ? Optional.of(language.getOrDefault(key)) : Optional.empty();
+    }
+
+    private static Optional<LegacyLinks.Output> recipeOutput(String category, String recipeId) {
+        return JeiCompat.isLoaded() ? JeiCompat.recipeOutput(category, recipeId) : Optional.empty();
+    }
+
+    private static boolean parsesCustom(JsonElement json, HolderLookup.Provider provider) {
+        return ContentTypes.CODEC
+                .parse(provider.createSerializationContext(JsonOps.INSTANCE), json)
+                .isSuccess();
     }
 
     private static boolean parses(JsonElement json, HolderLookup.Provider provider) {
