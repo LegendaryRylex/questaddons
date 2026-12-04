@@ -3,6 +3,8 @@ package dev.rylex.questaddons.client;
 import dev.ftb.mods.ftblibrary.config.ConfigCallback;
 import dev.ftb.mods.ftblibrary.config.ConfigGroup;
 import dev.ftb.mods.ftblibrary.config.ConfigValue;
+import dev.ftb.mods.ftblibrary.config.EnumConfig;
+import dev.ftb.mods.ftblibrary.config.NameMap;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.ItemIcon;
 import dev.ftb.mods.ftblibrary.ui.BaseScreen;
@@ -15,38 +17,43 @@ import dev.rylex.questaddons.compat.jei.JeiCompat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.ChatFormatting;
+import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 
-public final class RecipePickerConfig extends ConfigValue<String> {
-    private static final String ID = "questaddons_recipe";
-    private static final String NAME_KEY = "questaddons.resource.recipe";
+public final class RecipeFilterConfig extends EnumConfig<String> {
     private static final String RECIPE_TYPE = "recipe_type";
     private static final String RECIPE_ID = "recipe_id";
-    private static final int ORDER = 0;
-    private static final int RECIPE_ID_WIDTH = 300;
+    private static final String KEY = "questaddons.resource.recipe_filter.";
 
     private final String resourceKey;
+    private final boolean typeField;
 
-    private RecipePickerConfig(String resourceKey) {
+    private RecipeFilterConfig(NameMap<String> names, String resourceKey, boolean typeField) {
+        super(names);
         this.resourceKey = resourceKey;
+        this.typeField = typeField;
     }
 
-    public static void addTo(ConfigGroup group, String resourceKey) {
-        if (!JeiCompat.isLoaded()) {
-            return;
-        }
-        group.add(ID, new RecipePickerConfig(resourceKey), "", picked -> {}, "")
-                .setNameKey(NAME_KEY)
-                .setOrder(ORDER);
+    public static boolean filters(String id) {
+        return JeiCompat.isLoaded() && (id.equals(RECIPE_TYPE) || id.equals(RECIPE_ID));
     }
 
-    @Override
-    public Component getStringForGUI(String value) {
-        return Component.translatable(NAME_KEY + ".pick").withStyle(ChatFormatting.GRAY);
+    public static EnumConfig<String> add(
+            ConfigGroup group,
+            String id,
+            String value,
+            Consumer<String> setter,
+            NameMap<String> names,
+            String resourceKey) {
+        return group.add(
+                id,
+                new RecipeFilterConfig(names, resourceKey, id.equals(RECIPE_TYPE)),
+                value,
+                setter,
+                names.defaultValue);
     }
 
     @Override
@@ -68,24 +75,46 @@ public final class RecipePickerConfig extends ConfigValue<String> {
     }
 
     private List<ContextMenuItem> items(RecipeTarget target, ConfigCallback callback) {
-        List<RecipeChoice> choices = JeiCompat.recipesMaking(target);
+        String recipeType = typeField
+                ? ""
+                : sibling(RECIPE_TYPE)
+                        .map(ConfigValue::getValue)
+                        .map(String::valueOf)
+                        .orElse("");
+        List<RecipeChoice> choices = JeiCompat.recipesMaking(target).stream()
+                .filter(choice -> typeField
+                        ? choice.wholeType()
+                        : !choice.wholeType() && choice.type().equals(recipeType))
+                .toList();
         if (choices.isEmpty()) {
-            return List.of(notice("none"));
+            return List.of(notice(typeField ? "no_types" : "no_recipes"));
         }
         List<ContextMenuItem> items = new ArrayList<>();
         items.add(new ContextMenuItem(
-                Component.translatable(NAME_KEY + ".any"), Icon.empty(), picked -> pick("", "", callback)));
-        String wholeType = Component.translatable(NAME_KEY + ".whole_type").getString();
+                Component.translatable(KEY + (typeField ? "any_type" : "any_recipe")),
+                Icon.empty(),
+                picked -> pick("", callback)));
         for (RecipeChoice choice : choices) {
             items.add(new ContextMenuItem(
-                    MenuLabel.of(
-                            choice.category().getString(),
-                            choice.wholeType() ? wholeType : choice.recipe(),
-                            RECIPE_ID_WIDTH),
+                    typeField
+                            ? MenuLabel.of(choice.category().getString(), choice.type())
+                            : Component.literal(choice.recipe()),
                     choice.catalyst().isEmpty() ? Icon.empty() : ItemIcon.getItemIcon(choice.catalyst()),
-                    picked -> pick(choice.type(), choice.recipe(), callback)));
+                    picked -> pick(typeField ? choice.type() : choice.recipe(), callback)));
         }
         return items;
+    }
+
+    private void pick(String picked, ConfigCallback callback) {
+        if (setCurrentValue(picked) && typeField) {
+            clearRecipeId();
+        }
+        callback.save(true);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void clearRecipeId() {
+        sibling(RECIPE_ID).ifPresent(config -> ((ConfigValue<String>) config).setCurrentValue(""));
     }
 
     private Optional<RecipeTarget> target() {
@@ -99,17 +128,6 @@ public final class RecipePickerConfig extends ConfigValue<String> {
         return Optional.empty();
     }
 
-    private void pick(String type, String recipe, ConfigCallback callback) {
-        set(RECIPE_TYPE, type);
-        set(RECIPE_ID, recipe);
-        callback.save(true);
-    }
-
-    @SuppressWarnings("unchecked")
-    private void set(String id, String value) {
-        sibling(id).ifPresent(config -> ((ConfigValue<String>) config).setCurrentValue(value));
-    }
-
     private Optional<ConfigValue<?>> sibling(String id) {
         return getGroup().getValues().stream()
                 .filter(config -> config.id.equals(id))
@@ -117,6 +135,6 @@ public final class RecipePickerConfig extends ConfigValue<String> {
     }
 
     private static ContextMenuItem notice(String key) {
-        return new ContextMenuItem(Component.translatable(NAME_KEY + "." + key), Icon.empty(), picked -> {});
+        return new ContextMenuItem(Component.translatable(KEY + key), Icon.empty(), picked -> {});
     }
 }
