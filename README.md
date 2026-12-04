@@ -30,7 +30,6 @@ All unbound by default. Set them in Controls under "Quest Addons". Editing keybi
 - Clicking an item task, item line or recipe link for a fluid bucket opens the recipes that make the fluid instead of the bucket's. With a recipe type or recipe set on it, it opens that one, whether it makes the bucket or the fluid.
 - Right-clicking a selected quest offers Change Shape for all, which sets one shape on every selected quest.
 - Clicking a quest in the Claim Rewards list opens it in the quest book.
-- Item and fluid names in quest text show the item or fluid icon in their tooltip.
 
 ## Description editor
 

@@ -1,6 +1,5 @@
 package dev.rylex.questaddons.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.math.Bits;
 import dev.ftb.mods.ftblibrary.ui.Panel;
@@ -10,7 +9,6 @@ import dev.ftb.mods.ftblibrary.ui.WidgetType;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestDescriptionTextField;
 import dev.rylex.questaddons.client.BucketRecipes;
 import dev.rylex.questaddons.client.InlineImages;
-import dev.rylex.questaddons.client.ItemLinkTooltip;
 import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -114,17 +112,5 @@ public abstract class QuestDescriptionFieldMixin extends TextField {
         if (InlineImages.click(style) || BucketRecipes.click(style)) {
             cir.setReturnValue(true);
         }
-    }
-
-    @ModifyExpressionValue(
-            method = "addMouseOverText",
-            at =
-                    @At(
-                            value = "INVOKE",
-                            target =
-                                    "Ldev/ftb/mods/ftbquests/client/gui/quests/QuestDescriptionTextField;getComponentStyleAt(Ldev/ftb/mods/ftblibrary/ui/Theme;II)Ljava/util/Optional;"))
-    private Optional<Style> questaddons$markItemTooltip(Optional<Style> style) {
-        ItemLinkTooltip.hover(style);
-        return style;
     }
 }
